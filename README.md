@@ -191,6 +191,18 @@ session through it, by itself: three seconds into a connection getting no answer
 into a silence later on. It goes back to UDP when UDP works again. `goshRemote.relay` set to
 `always` uses ssh from the start, and `never` is UDP only.
 
+### The editor's terminals carry bytes, not a screen (`REQ23/TERM-2`)
+
+The editor's terminals are to be what gosh calls a *pty session* (`gosh --pty`, gosh's
+`REQ23/TERM-2`): the program's bytes carried to the editor unchanged, so that the editor's own
+terminal does the drawing, keeps the scrollback, and sees every escape sequence, the shell
+integration marks (OSC 633) among them (the owner, 2026-11-29: "editor terminals should be
+--pty"). They already are, by how the extension is built: the gosh session is headless (`-N`) and
+only carries the editor's port, and a terminal is the editor's own, a pty on the host whose bytes
+go to the editor through that port. No mosh screen, and none of gosh's terminal emulation, is
+between them. Keep it so: a terminal this extension ever carries some other way is carried by
+`gosh --pty`, not by a gosh session's screen.
+
 ### Terminals that outlive the editor (`REQ1/EXT-3`)
 
 Set `goshRemote.persistentTerminals` to `shpool` and the terminals on the host are
